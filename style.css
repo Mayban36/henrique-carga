@@ -1,0 +1,20 @@
+@font-face { font-family: "HC Title"; src: url("fonts/BigShouldersDisplay-ExtraBold.ttf"); }
+@font-face { font-family: "HC Text"; src: url("fonts/Barlow-Medium.ttf"); }
+@font-face { font-family: "HC Strong"; src: url("fonts/Barlow-SemiBold.ttf"); }
+
+html { font-size: 10px; height: 100%; }
+h1, p { margin: 0; font-weight: normal; }
+
+body { height: 100%; margin: 0; overflow: hidden; position: relative; background: #C9BFA6; color: #14213A; cursor: default; }
+
+#wall { position: absolute; bottom: 0; left: 50%; width: 258rem; height: 144rem; margin-left: -129rem; background: url("wall.jpg") 0 0 no-repeat; background-size: 100% 100%; }
+#line { position: absolute; top: 60.6rem; left: 0; width: 0; height: 10.5rem; background: url("line.jpg") 0 0 no-repeat; background-size: 258rem 10.5rem; }
+
+h1 { position: absolute; left: -999rem; }
+
+#details { position: absolute; top: 41rem; left: 175rem; width: 46rem; font-family: "HC Text", Arial, sans-serif; font-size: 2.8rem; line-height: 3.6rem; }
+#details p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#details .strong { font-family: "HC Strong", Arial, sans-serif; }
+#details #map { margin-bottom: 1.1rem; }
+#details #percent { float: left; margin-right: 1.8rem; font-family: "HC Title", "Arial Narrow", Arial, sans-serif; font-size: 8.2rem; line-height: 7.2rem; }
+#details #file { clear: left; }
