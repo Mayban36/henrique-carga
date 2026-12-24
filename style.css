@@ -12,9 +12,11 @@ body { height: 100%; margin: 0; overflow: hidden; position: relative; background
 
 h1 { position: absolute; left: -999rem; }
 
-#details { position: absolute; top: 41rem; left: 175rem; width: 46rem; font-family: "HC Text", Arial, sans-serif; font-size: 2.8rem; line-height: 3.6rem; }
+#details { position: absolute; top: 39.6rem; left: 175rem; width: 47rem; font-family: "HC Text", Arial, sans-serif; font-size: 2.8rem; line-height: 3.6rem; }
 #details p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #details .strong { font-family: "HC Strong", Arial, sans-serif; }
-#details #map { margin-bottom: 1.1rem; }
+#details #map { margin-bottom: 0.5rem; }
 #details #percent { float: left; margin-right: 1.8rem; font-family: "HC Title", "Arial Narrow", Arial, sans-serif; font-size: 8.2rem; line-height: 7.2rem; }
-#details #file { clear: left; }
+#details #file { clear: left; height: 5.6rem; font-size: 2.4rem; line-height: 2.8rem; white-space: normal; word-wrap: break-word; }
+#details #file.long { font-size: 2.2rem; }
+#details #file.longer { font-size: 2rem; }

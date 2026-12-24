@@ -3,8 +3,8 @@
   var STEP = 24.85;
   var STAGES = [
     [/client info|connecting|joining|server info/i, "Joining the server"],
-    [/lua|world|map|resource/i, "Loading the map"],
-    [/workshop|addon|mount|extract/i, "Loading addons"]
+    [/workshop|addon|mount|extract/i, "Loading addons"],
+    [/lua|world|map|resource/i, "Loading the map"]
   ];
 
   var suspect = 0;
@@ -12,6 +12,8 @@
   var done = 0;
   var percent = 0;
   var counted = false;
+  var name = "";
+  var size = "";
 
   function el(id) { return document.getElementById(id); }
 
@@ -23,13 +25,41 @@
   }
 
   function clean(value) {
-    return value === undefined || value === null ? "" : String(value).replace(/\s+/g, " ").replace(/^ | $/g, "").substring(0, 160);
+    return value === undefined || value === null ? "" : String(value).replace(/\s+/g, " ").replace(/^ | $/g, "").substring(0, 300);
   }
 
   function number(value) {
     var n = parseInt(value, 10);
 
     return n > 0 ? n : 0;
+  }
+
+  function fit() {
+    var node = el("file");
+    var steps = ["", "long", "longer"];
+    var text = name;
+    var i;
+
+    function tooTall() { return node.scrollHeight > node.clientHeight + 2; }
+
+    put("file", text);
+    for (i = 0; i < steps.length; i++) {
+      node.className = steps[i];
+      if (!tooTall()) { return; }
+    }
+    while (text.length > 1 && tooTall()) {
+      text = text.substring(0, text.length - 1);
+      put("file", text.replace(/\s+$/, "") + "\u2026");
+    }
+  }
+
+  function show(text) {
+    name = text;
+    fit();
+  }
+
+  function files() {
+    if (total) { put("count", done + " of " + total + " files" + (size ? ", " + size : "")); }
   }
 
   function paint() {
@@ -54,24 +84,49 @@
     red.style.backgroundPosition = -from + "rem 0";
   }
 
-  function progress(files, ready) {
-    total = Math.max(total, files);
+  function progress(needed, ready) {
+    total = Math.max(total, needed);
     if (!total) { return; }
 
     done = Math.min(total, Math.max(done, ready));
     percent = Math.max(percent, Math.floor(done / total * 100));
     put("percent", percent + "%");
-    put("count", done + " of " + total + " files");
+    files();
     paint();
   }
 
-  function downloading(name) {
-    var file = clean(name);
+  function title(text) {
+    var before;
 
-    if (/^\S*[\\\/]\S*$|[\\\/].*\.\w{2,4}$/.test(file)) { file = file.split(/[\\\/]/).pop(); }
+    do {
+      before = text;
+      text = text
+        .replace(/^(\d+\/\d+\s*[-:]\s*|\w+\/\w+ - (?=.* is downloading$))/i, "")
+        .replace(/^downloading[\s:]+/i, "")
+        .replace(/^workshop\s*(item|addon|file)?\s*(\d{6,})?\s*:\s*/i, "")
+        .replace(/^workshop\s+(item|addon|file)\s+(?=['"]|\d{6,}$)/i, "")
+        .replace(/\s*(via workshop|is downloading|\.\.\.)$/i, "")
+        .replace(/\s*[(\[]?\d{6,}[)\]]?$/, "")
+        .replace(/\s*[-(\[]?\s*\d+(\.\d+)?\s*%[)\]]?$/, "")
+        .replace(/\s*[-(\[]\s*\d+(\.\d+)?\s*([kmg]i?)?b(\s*(\/|of)\s*\d+(\.\d+)?\s*([kmg]i?)?b)?\s*[)\]]?$/i, "")
+        .replace(/^(['"])(.*)\1$/, "$2")
+        .replace(/^\s+|\s+$/g, "");
+    } while (text !== before);
+
+    return text;
+  }
+
+  function downloading(value) {
+    var text = clean(value);
+    var weight = /(\d+(?:\.\d+)?)\s*([kmg])i?b\s*[)\]]?(?:['"]?\s*via workshop)?$/i.exec(text);
+    var file = title(text);
+
+    if (/^\S*[\\\/]\S*$|^(maps|materials|models|sound|resource|particles|lua|data|gamemodes)[\\\/]/i.test(file)) { file = file.split(/[\\\/]/).pop(); }
     file = file.replace(/(\.(bsp|gma|vmt|vtf|mdl|vvd|vtx|phy|wav|mp3|ogg|png|jpg|ttf|lua|txt|dat))?(\.bz2)?$/i, "");
+    size = weight ? weight[1] + " " + weight[2].toUpperCase() + "B" : "";
+    files();
     put("stage", "Downloading");
-    if (file) { put("file", file); }
+    show(file);
   }
 
   window.GameDetails = function (servername, serverurl, mapname) {
@@ -104,9 +159,12 @@
 
     if (place && !counted) { progress(number(place[2]), number(place[1]) - 1); }
     if (addon) { downloading(addon[1]); return; }
+    if (/^(\d+\/\d+\s*[-:]\s*)?(downloading\s+\S|workshop (item|addon)\b)/i.test(text)) { downloading(text); return; }
     if (/^downloading/i.test(text)) { put("stage", "Downloading"); return; }
 
-    put("file", "");
+    size = "";
+    files();
+    show("");
     if (/client info|starting lua/i.test(text)) { progress(0, total); }
 
     for (i = 0; i < STAGES.length; i++) {
@@ -116,7 +174,9 @@
   };
 
   paint();
-  window.onresize = paint;
+  window.onresize = function () { paint(); fit(); };
+  window.onload = fit;
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
   setInterval(function () {
     suspect = (suspect + 1) % 7;
     if (!total) { paint(); }
